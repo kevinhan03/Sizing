@@ -1,3 +1,4 @@
+import styled from 'styled-components';
 import {
   RouterProvider,
   Outlet,
@@ -6,7 +7,8 @@ import {
   Route,
   Navigate,
 } from 'react-router-dom';
-import { useAuth } from './hooks/useAuth';
+import  useAuth   from './pages/AuthPages/Auth';
+import  { AuthProvider } from './pages/AuthPages/Auth';
 
 {/* components */}
 import  Header  from './components/Header';
@@ -20,11 +22,20 @@ import AddProductPage from './pages/AddProductPage';
 import LikedProductPage from './pages/LikedProductPage';
 {/* Auth Pages */}
 import LoginPage from './pages/AuthPages/LoginPage';
-import SignUpPage from './pages/AuthPages/SignUpPage';
+
 
 
 import { createGlobalStyle } from 'styled-components';
 import reset from 'styled-reset';
+
+const LoadingContainer = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 50vh;
+  font-size: 1.1rem;
+  color: #666;
+`;
 
 const GlobalStyles = createGlobalStyle`
   ${reset};
@@ -32,7 +43,7 @@ const GlobalStyles = createGlobalStyle`
     box-sizing: border-box;
   }
   body {
-    background-color: #f0f0f0;
+    background-color: white;
     text-color: black;
 
   }
@@ -46,12 +57,38 @@ const MainLayout = () => (
 );
 
 const ProtectedLayout = () => {
-  const { isLoggedIn } = useAuth();  {/* firebase 연동에 따라 useAuth가 아닌 다른거로 변경 가능 */}
-  return (
-    isLoggedIn ? <Outlet /> : <Navigate to="/login" replace />
-  )
+  const { isLoggedIn, loading } = useAuth();  
+  // firebase 인증 상태 확인 중일 때
+  if (loading) {
+    return (
+      <LoadingContainer>
+        <div>인증 상태를 확인하는 중...</div>
+      </LoadingContainer>
+    );
+  }
 
-};
+    // 로그인되지 않은 상태
+    if (!isLoggedIn) {
+      return <Navigate to="/login" replace />;
+
+    }
+    // 로그인된 상태
+    return <Outlet />;
+  };
+
+  const PublicOnlyLayout = () => {
+    const { isLoggedIn, loading } = useAuth();
+
+    if (loading) {
+      return <div>로딩 중...</div>;
+    }
+    if (isLoggedIn) {
+      return <Navigate to="/" replace />; // 로그인된 사용자는 메인으로
+    }
+    return <Outlet />; // 로그인되지 않은 사용자는 자식 컴포넌트 렌더링
+  };
+
+
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -72,19 +109,23 @@ const router = createBrowserRouter(
         </Route>
       </Route>
 
-      {/* 인증 관련 경로로 */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/singup" element={<SignUpPage />} />
+      {/* 인증 관련 경로 */}
+      <Route element={<MainLayout />}>
+        <Route element={<PublicOnlyLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+        </Route>
+      </Route>
+      
     </Route>
   )
 )
 
 function App() {
   return (
-    <>
+    <AuthProvider>
       <GlobalStyles />
       <RouterProvider router = {router} />
-    </>
+    </AuthProvider>
   )
 }
 
