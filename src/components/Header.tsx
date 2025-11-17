@@ -12,7 +12,7 @@ const HeaderContainer = styled.div`
     justify-content: space-between;
     align-items: center;
     height: 5rem;
-    background-color: #8B7C7C
+    background-color: white;
 `;
 
 const TitleContainer = styled.div`
@@ -21,7 +21,7 @@ const TitleContainer = styled.div`
     padding-left: 6rem;
     font-size: 2.3rem;
     font-weight: bold;
-    color: white;
+    color: black;
     cursor: pointer;
     
 `;
@@ -39,7 +39,7 @@ const MenuContainer = styled.div`
 `;
 
 const ProfileBtn = styled.div`
-    color: white;
+    color: black;
     cursor: pointer;
     font-size: 0.8rem;
 `;
@@ -47,7 +47,7 @@ const ProfileBtn = styled.div`
 const MoveToAddBtn = styled.button`
     background-color: transparent;
     border: none;
-    color: white;
+    color: black;
     font-size: 1.2rem;
     display: flex;
     align-items: center;
@@ -58,7 +58,7 @@ const MoveToAddBtn = styled.button`
 const MoveToSearchBtn = styled.button`
     background-color: transparent;
     border: none;
-    color: white;
+    color: black;
     font-size: 1.2rem;
     display: flex;
     align-items: center;
